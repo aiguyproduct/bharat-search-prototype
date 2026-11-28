@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept prototype: Personal & Simple Search for Bharat</title>
+<style>
+:root{--p:#9F2089;--pd:#570A57;--pl:#FBEAF7;--g:#23BB75;--ink:#333;--mut:#777;--line:#eee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:#f3f0f4;color:var(--ink);display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:28px 16px;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+/* guide */
+.guide{width:360px;max-width:100%;position:sticky;top:28px}
+.guide h1{font-size:20px;line-height:1.25;margin-bottom:4px}
+.guide .sub{font-size:13px;color:var(--mut);margin-bottom:16px}
+.sc{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sc .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--p);background:var(--pl);border-radius:20px;padding:2px 8px;margin-bottom:6px}
+.sc h3{font-size:14px;margin-bottom:4px}
+.sc p{font-size:12.5px;color:#555;line-height:1.45}
+.sc .today{font-size:12px;color:#a33;margin-top:4px}
+.sc button{margin-top:8px;font-size:12.5px;font-weight:700;color:#fff;background:var(--p);border-radius:6px;padding:6px 12px}
+.note{font-size:11.5px;color:var(--mut);margin-top:8px;line-height:1.4}
+/* phone */
+.phone{width:380px;height:800px;background:#fff;border-radius:36px;border:10px solid #1d1d1f;position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.screen.on{display:flex}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.scroll::-webkit-scrollbar{width:0}
+.top{padding:10px 12px 8px;border-bottom:1px solid var(--line);background:#fff}
+.row{display:flex;align-items:center;gap:8px}
+.ic{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.sbox{flex:1;display:flex;align-items:center;gap:6px;border:1px solid #ccc;border-radius:8px;padding:7px 9px;font-size:13.5px;color:#888;background:#fff}
+.sbox input{border:none;outline:none;flex:1;font-size:13.5px;min-width:0;font-family:inherit}
+.pchip{display:flex;align-items:center;gap:6px;background:var(--pl);border:1px solid #f0c9e8;color:var(--pd);border-radius:20px;padding:4px 10px 4px 5px;font-size:12.5px;font-weight:600}
+.pchip .av{width:22px;height:22px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.loc{font-size:12px;color:#444;padding:7px 12px;background:#faf7fb;border-bottom:1px solid var(--line)}
+.loc b{font-weight:600}
+.occ{margin:10px 12px 4px;border-radius:12px;padding:12px;background:linear-gradient(110deg,#FFE7C2,#FBEAF7);display:flex;gap:10px;align-items:center}
+.occ .em{font-size:30px}
+.occ h4{font-size:14px;color:var(--pd)}
+.occ p{font-size:11.5px;color:#6b4a63}
+.why{font-size:10.5px;color:var(--mut);padding:2px 12px 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.card{background:#fff;padding-bottom:8px;cursor:pointer;position:relative}
+.img{height:150px;display:flex;align-items:center;justify-content:center;font-size:62px;position:relative}
+.heart{position:absolute;top:6px;right:8px;font-size:15px;background:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.card .nm{font-size:11.5px;color:#666;padding:6px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pr{font-size:15px;font-weight:700;padding:0 8px}
+.card .pr s{font-size:11px;color:#999;font-weight:400;margin-left:3px}
+.card .pr span{font-size:11px;color:var(--g);font-weight:600;margin-left:3px}
+.rt{display:inline-flex;align-items:center;gap:3px;background:var(--g);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin:4px 8px 0}
+.rt+small{font-size:11px;color:#999}
+.rsn{margin:6px 8px 0;font-size:10.5px;line-height:1.3;color:var(--pd);background:var(--pl);border-radius:6px;padding:4px 6px}
+.dup{margin:4px 8px 0;font-size:10.5px;color:#555}
+.dup b{color:var(--p)}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 0 10px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:#666;gap:2px}
+.nav button.on{color:var(--p);font-weight:700}
+.nav .ic{font-size:19px}
+/* search */
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 2px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--p);color:#fff;border-radius:16px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.chip.base{background:var(--pd)}
+.chip i{font-style:normal;opacity:.8;font-size:12px}
+.hint{font-size:11.5px;color:var(--mut);padding:4px 12px 8px}
+.qs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px}
+.qs::-webkit-scrollbar{height:0}
+.qs button{flex-shrink:0;border:1px dashed #d6a9cf;color:var(--p);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:600;background:#fff}
+.sugg{border-bottom:1px solid var(--line)}
+.sugg div{padding:10px 14px;font-size:13.5px;border-top:1px solid #f6f6f6;cursor:pointer;display:flex;gap:10px;align-items:center}
+.sugg div em{font-style:normal;font-size:10.5px;color:var(--p);background:var(--pl);border-radius:8px;padding:1px 6px;margin-left:auto}
+.lowc{margin:8px 12px;background:#FFF6E5;border:1px solid #FFE0A3;border-radius:8px;padding:8px 10px;font-size:12px;color:#7a5200}
+.toast{position:absolute;left:12px;right:12px;bottom:74px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;font-size:12.5px;display:none;z-index:30;align-items:center;gap:10px}
+.toast.on{display:flex}
+.toast button{color:#F7B5EA;font-weight:700;font-size:12.5px;margin-left:auto;white-space:nowrap}
+/* agent */
+.agent{margin:10px 12px;border:1.5px solid #e6b6dd;border-radius:14px;overflow:hidden;background:#fff}
+.agh{background:linear-gradient(100deg,var(--pd),var(--p));color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.agh .bot{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--p);display:flex;align-items:center;justify-content:center;font-size:15px}
+.agh b{font-size:13.5px}
+.agh small{display:block;font-size:11px;opacity:.85}
+.agb{padding:10px 12px;font-size:12.5px;line-height:1.45}
+.understood{background:#f7f3f7;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.understood div{display:flex;gap:6px;margin:2px 0}
+.understood div:before{content:"✓";color:var(--g);font-weight:700}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.opts button{border:1px solid var(--p);color:var(--p);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:600}
+.opts button.sel{background:var(--p);color:#fff}
+.line{display:flex;gap:10px;padding:8px 0;border-top:1px solid #f1f1f1;align-items:flex-start}
+.line .th{width:52px;height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.line .t{flex:1;font-size:12px}
+.line .t b{font-size:12.5px}
+.line .t .r{color:var(--pd);font-size:11px;margin-top:2px}
+.line .t .s{color:#888;font-size:10.5px}
+.line .q{text-align:right;font-size:12px;white-space:nowrap}
+.line .q button{display:block;margin-top:4px;color:var(--p);font-size:11px;font-weight:700;margin-left:auto}
+.tot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding-top:8px;margin-top:2px;font-size:12.5px}
+.big{display:block;width:100%;background:var(--p);color:#fff;font-weight:700;border-radius:8px;padding:11px;font-size:14px;margin-top:8px}
+.ghost{display:block;width:100%;color:var(--p);font-weight:700;border:1px solid var(--p);border-radius:8px;padding:9px;font-size:13px;margin-top:6px}
+.typing{color:#888;font-style:italic}
+/* sheet / overlays */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40;align-items:flex-end}
+.dim.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 16px 20px}
+.sheet h3{font-size:16px;margin-bottom:4px}
+.sheet p{font-size:12.5px;color:#555;line-height:1.45}
+.voice{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:22px 16px 26px;text-align:center}
+.mic{width:66px;height:66px;border-radius:50%;background:var(--p);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:10px auto;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,32,137,.45)}70%{box-shadow:0 0 0 18px rgba(159,32,137,0)}100%{box-shadow:0 0 0 0 rgba(159,32,137,0)}}
+.vt{font-size:16px;min-height:44px;color:#222;padding:0 10px}
+.lang{font-size:11px;color:var(--mut)}
+.prof{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.prof button{display:flex;align-items:center;gap:10px;border:1px solid #eee;border-radius:10px;padding:10px;text-align:left;font-size:13.5px}
+.prof button.sel{border-color:var(--p);background:var(--pl)}
+.prof .av{width:34px;height:34px;border-radius:50%;background:#f4f4f4;display:flex;align-items:center;justify-content:center;font-size:19px}
+.prof small{display:block;color:var(--mut);font-size:11px}
+/* pdp */
+.pimg{height:330px;display:flex;align-items:center;justify-content:center;font-size:130px}
+.pd{padding:12px}
+.pd .nm{font-size:13px;color:#666}
+.pd .pr{font-size:22px;font-weight:700;margin:4px 0}
+.pd .pr s{font-size:13px;color:#999;font-weight:400;margin-left:4px}
+.sz{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sz button{border:1px solid #bbb;border-radius:20px;min-width:44px;padding:6px 10px;font-size:13px;position:relative}
+.sz button.sel{border-color:var(--p);color:var(--p);font-weight:700;background:var(--pl)}
+.sz button.rec:after{content:"For you";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px;background:var(--g);color:#fff;border-radius:6px;padding:0 5px;white-space:nowrap}
+.fit{background:#EEF9F3;border:1px solid #c6ecd7;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.45;color:#1d5c3c;margin-top:8px}
+.whybox{background:#faf7fb;border-radius:10px;padding:10px;font-size:12px;margin-top:10px;line-height:1.5}
+.whybox b{color:var(--pd)}
+.fb{display:flex;gap:6px;margin-top:6px}
+.fb button{font-size:11.5px;border:1px solid #ddd;border-radius:14px;padding:3px 9px;color:#555}
+.cta{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cta button{flex:1;border-radius:8px;padding:11px;font-weight:700;font-size:14px}
+.cta .a{border:1px solid var(--p);color:var(--p)}
+.cta .b{background:var(--p);color:#fff}
+.cart-ok{padding:30px 20px;text-align:center}
+.cart-ok .em{font-size:50px}
+.fixer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.fixer.on{display:flex}
+.fixer .box{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px 20px;max-height:90vh;overflow:auto}
+.fixer h2{font-size:17px}
+.fixer table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.fixer th,.fixer td{border-bottom:1px solid #eee;text-align:left;padding:7px 6px;vertical-align:top}
+.fixer th{background:#faf7fb;font-size:11.5px;color:#555}
+.pill{display:inline-block;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600;margin:1px 2px 1px 0}
+.pill.a{background:#E8F4FF;color:#1b5e9a}.pill.b{background:#EEF9F3;color:#1d5c3c}.pill.c{background:#FFF1E0;color:#8a4b00}.pill.d{background:var(--pl);color:var(--pd)}
+@media (max-width:820px){body{flex-direction:column-reverse;align-items:center}.guide{position:static}}
+</style>
+</head>
+<body>
+
+<div class="guide">
+  <h1>Personal & simple search for Bharat</h1>
+  <div class="sub">Concept prototype for the strategy doc. Product images are placeholders. Click through the phone, or use the shortcuts below.</div>
+
+  <div class="sc"><span class="tag">Pillar 1 + 2 · Know the user, know who it is for</span>
+    <h3>“Shopping for” profiles and reasons on cards</h3>
+    <p>Tap <b>Shopping for: Me</b> on the home screen and switch to Beti (5 yrs). The feed, the sizes and the reasons all change. A regional occasion banner shows wedding season in Lucknow.</p>
+    <div class="today">In the app today: one blended feed with men’s sandals, puja diyas and a baby blanket side by side.</div>
+    <button onclick="demo('home')">Open home</button></div>
+
+  <div class="sc"><span class="tag">Pillar 3 · Make search effortless</span>
+    <h3>Build the query step by step</h3>
+    <p>Search <b>kurti</b>, then type <b>cotton</b>, then <b>under 200</b>. Each becomes a chip. Then type <b>jeans</b>: it starts a new search, with one tap to go back. Duplicate kurtis collapse into one card. The mic works too (“aur cotton wala dikhao”).</p>
+    <div class="today">Today: each change means retyping the whole query.</div>
+    <button onclick="demo('step')">Try it</button></div>
+
+  <div class="sc"><span class="tag">Pillar 5 · Step in when she is stuck</span>
+    <h3>Agent for complex queries</h3>
+    <p>Say or type <b>“bacchon ke liye return gift 10 saal aur 6 saal ke bacche”</b>. The query classifier sends it to the agent, which builds a 10-gift cart across sellers on the results page.</p>
+    <div class="today">Today: the app drops the ages and shows “results for bacchon ke liye return gift”, including a ₹1,243 stationery set.</div>
+    <button onclick="demo('agent')">Try it</button></div>
+
+  <div class="sc"><span class="tag">Pillar 5 · Step in when she is stuck</span>
+    <h3>Agent when she struggles</h3>
+    <p>Two rephrased searches with weak results, then back to home and scrolling. A small prompt offers help, already knowing her profile and session.</p>
+    <button onclick="demo('struggle')">Play it</button></div>
+
+  <div class="sc"><span class="tag">Pillar 4 · Earn trust, not just clicks</span>
+    <h3>Size recommendation and “why this”</h3>
+    <p>Open any kurti. Her size is pre-selected from orders she kept, with a keep rate and a plain reason she can correct.</p>
+    <div class="today">Today: 9 size options with no guidance; prices vary by size.</div>
+    <button onclick="demo('pdp')">Open product</button></div>
+
+  <div class="sc"><span class="tag">Pillar 3 · Behind the scenes</span>
+    <h3>Query-fixing agent</h3>
+    <p>The daily list of queries we didn’t understand, why, and what was fixed.</p>
+    <button onclick="document.getElementById('fixer').classList.add('on')">Open ops view</button></div>
+  <div class="note">All data is illustrative. Built for interview discussion only, not the live app.</div>
+</div>
+
+<div class="phone" id="phone">
+
+  <!-- HOME -->
+  <div class="screen on" id="s-home">
+    <div class="top">
+      <div class="row" style="margin-bottom:8px">
+        <button class="pchip" onclick="openProfiles()"><span class="av" id="pAv">👩</span><span>Shopping for: <span id="pName">Me</span> ▾</span></button>
+        <span style="flex:1"></span><span class="ic">♡</span><span class="ic">🛒</span>
+      </div>
+      <div class="sbox" onclick="go('search');focusSearch()"><span>🔍</span><span style="flex:1" id="homeHint">Search or say “kurti under 300”</span><span>🎙️</span><span>📷</span></div>
+    </div>
+    <div class="loc">📍 Delivering to <b>Lucknow - 226001</b> ›</div>
+    <div class="scroll" id="homeScroll">
+      <div id="occ"></div>
+      <div id="homeGrid" class="grid"></div>
+    </div>
+    <div class="nav"><button class="on"><span class="ic">🏠</span>Home</button><button><span class="ic">▦</span>Categories</button><button><span class="ic">🛍️</span>Mall</button><button><span class="ic">▶</span>Video Finds</button><button><span class="ic">📦</span>My Orders</button></div>
+    <div class="toast" id="homeToast"></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="screen" id="s-search">
+    <div class="top">
+      <div class="row">
+        <button class="ic" onclick="go('home')">‹</button>
+        <div class="sbox"><span>🔍</span><input id="q" placeholder="Search kurti, saree, gift…" autocomplete="off" oninput="suggest()" onkeydown="if(event.key==='Enter')submitQ()"><button onclick="openVoice()">🎙️</button><span>📷</span></div>
+      </div>
+    </div>
+    <div id="sugg" class="sugg"></div>
+    <div class="scroll" id="srScroll">
+      <div id="chips" class="chips"></div>
+      <div id="hint" class="hint"></div>
+      <div id="qs" class="qs"></div>
+      <div id="agentBox"></div>
+      <div id="lowc"></div>
+      <div id="srGrid" class="grid"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- PDP -->
+  <div class="screen" id="s-pdp">
+    <div class="top"><div class="row"><button class="ic" onclick="back()">‹</button><span style="flex:1"></span><span class="ic">🔍</span><span class="ic">♡</span><span class="ic">🛒</span></div></div>
+    <div class="scroll" id="pdpBody"></div>
+    <div class="cta"><button class="a" onclick="addCart(1)">Add to Cart</button><button class="b" onclick="addCart(1)">Buy Now</button></div>
+  </div>
+
+  <!-- CART OK -->
+  <div class="screen" id="s-cart">
+    <div class="top"><div class="row"><button class="ic" onclick="go('home')">‹</button><b style="font-size:15px">Cart</b></div></div>
+    <div class="scroll"><div class="cart-ok" id="cartMsg"></div></div>
+  </div>
+
+  <!-- overlays -->
+  <div class="dim" id="profiles" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="sheet"><h3>Who are you shopping for?</h3><p>We guessed these from your orders. Tap to switch; edit any time.</p>
+      <div class="prof" id="profList"></div></div>
+  </div>
+  <div class="dim" id="voice" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="voice"><div class="lang">Hindi · English · हिंदी में बोलिए</div><div class="mic">🎙️</div><div class="vt" id="vt">Boliye…</div></div>
+  </div>
+  <div class="dim" id="nudge" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="sheet">
+      <div class="row" style="margin-bottom:8px"><div style="width:34px;height:34px;border-radius:50%;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:18px">✨</div><h3 style="margin:0">Kya dhoondh rahe ho?</h3></div>
+      <p>Lagta hai <b>kurti plazo set</b> nahi mila. Bolo ya likho, main dhoondh deti hoon. I already know your size is <b>M</b> and you usually spend <b>under ₹400</b>.</p>
+      <div class="opts" style="margin-top:10px"><button onclick="nudgeGo('cotton kurti plazo set M under 400')">Cotton set, size M, under ₹400</button><button onclick="nudgeGo('kurti palazzo dupatta set')">With dupatta</button></div>
+      <button class="big" onclick="document.getElementById('nudge').classList.remove('on');go('search');openVoice('cotton wala kurti plazo set, M size, 400 ke andar')">🎙️ Bol ke batao</button>
+      <button class="ghost" onclick="document.getElementById('nudge').classList.remove('on')">No thanks</button>
+    </div>
+  </div>
+</div>
+
+<div class="fixer" id="fixer" onclick="if(event.target===this)this.classList.remove('on')"><div class="box">
+  <div class="row"><h2>Query-fixing agent · daily run</h2><span style="flex:1"></span><button style="font-size:20px" onclick="document.getElementById('fixer').classList.remove('on')">×</button></div>
+  <p style="font-size:12.5px;color:#666;margin-top:4px">Queries where we showed only low-confidence results or saw quick exits. Illustrative.</p>
+  <table>
+    <tr><th>Query</th><th>Searches / week</th><th>Why it failed</th><th>What the agent did</th></tr>
+    <tr><td>bacchon ke liye return gift 10 sal aur 6 sal</td><td>18K</td><td>Ages and quantities dropped by the parser</td><td><span class="pill d">Routed to shopping agent</span><span class="pill a">Age entity added</span></td></tr>
+    <tr><td>kurti plazo set</td><td>62K</td><td>“plazo” not mapped to palazzo</td><td><span class="pill a">Synonym added</span><span class="pill a">Query embedding retrained</span></td></tr>
+    <tr><td>bandhani dupatta under 150</td><td>40K</td><td>Only 12 good listings; many untagged</td><td><span class="pill b">4,300 listings re-tagged from images</span><span class="pill c">Supply gap sent to seller team</span></td></tr>
+    <tr><td>shaadi wala lehenga bacchi</td><td>27K</td><td>“shaadi wala” not tied to occasion; kid sizes missing</td><td><span class="pill a">Occasion intent mapped</span><span class="pill b">Kids size tags filled</span></td></tr>
+    <tr><td>chappal for papa soft</td><td>15K</td><td>“papa” read as product name</td><td><span class="pill a">Recipient intent → men’s</span><span class="pill a">“soft” → cushioned sole</span></td></tr>
+  </table>
+</div></div>
+
+<script>
+const BG=['#FDE2EC','#E4F0FF','#FFF0D9','#E6F6EC','#F1E6FF','#FFE5E0','#E0F7F7','#FFF7CC'];
+const P=[
+ // id, name, emoji, price, mrp, rating, count, type, attrs, for, sellers, reason
+ {id:1,n:'Women Cotton Printed Kurti',e:'👚',p:189,m:249,r:4.3,c:'12,410',t:'kurti',a:['cotton','printed'],f:'me',dup:12,why:'Your size M fits · 9 in 10 kept it'},
+ {id:2,n:'Rayon Anarkali Kurti',e:'👗',p:349,m:420,r:4.1,c:'8,022',t:'kurti',a:['rayon','anarkali'],f:'me',why:'Popular in Lucknow this wedding season'},
+ {id:3,n:'Cotton Straight Kurti Pack of 2',e:'👘',p:199,m:260,r:4.4,c:'20,115',t:'kurti',a:['cotton'],f:'me',dup:7,why:'Like the kurti you kept in March'},
+ {id:4,n:'Cotton A-line Kurti Red',e:'🥻',p:169,m:220,r:4.0,c:'3,640',t:'kurti',a:['cotton','red'],f:'me',why:'Under your usual ₹300'},
+ {id:5,n:'Printed Crepe Kurti Combo',e:'👚',p:279,m:340,r:4.2,c:'5,987',t:'kurti',a:['printed'],f:'me',why:'Your size M fits · 8 in 10 kept it'},
+ {id:6,n:'Cotton Kurti with Palazzo Set',e:'👗',p:389,m:499,r:4.3,c:'9,104',t:'kurti',a:['cotton','set'],f:'me',why:'Bought by 2,300 women near you'},
+ {id:7,n:'Banarasi Art Silk Saree',e:'🥻',p:459,m:599,r:4.2,c:'15,330',t:'saree',a:['silk'],f:'me',why:'Wedding-guest pick under ₹600'},
+ {id:8,n:'Bandhani Dupatta',e:'🧣',p:129,m:170,r:4.1,c:'2,210',t:'dupatta',a:[],f:'me',why:'Goes with the kurti in your cart'},
+ {id:9,n:'Girls Cotton Frock',e:'👗',p:179,m:230,r:4.4,c:'11,820',t:'frock',a:['cotton'],f:'beti',why:'Size 4–5Y · 9 in 10 kept it'},
+ {id:10,n:'Kids School Bag',e:'🎒',p:249,m:320,r:4.2,c:'6,010',t:'bag',a:[],f:'beti',why:'School reopens soon'},
+ {id:11,n:'Girls Lehenga Choli',e:'👘',p:399,m:520,r:4.3,c:'4,880',t:'lehenga',a:[],f:'beti',why:'For wedding season · size 4–5Y'},
+ {id:12,n:'Hair Clips Pack of 24',e:'🎀',p:79,m:110,r:4.5,c:'22,300',t:'clips',a:[],f:'beti',why:'Often bought with frocks'},
+ {id:13,n:'Men Cotton Casual Shirt',e:'👔',p:299,m:399,r:4.1,c:'7,450',t:'shirt',a:['cotton'],f:'husband',why:'Size L · from his last order'},
+ {id:14,n:'Men Comfort Sandals',e:'🩴',p:229,m:299,r:4.0,c:'9,900',t:'sandals',a:[],f:'husband',why:'Size 9 · soft sole'},
+ {id:15,n:'Men Round Neck T-shirt',e:'👕',p:189,m:240,r:4.2,c:'18,600',t:'tshirt',a:['cotton'],f:'husband',why:'Size L · 9 in 10 kept it'},
+ {id:16,n:'Men Kurta Pyjama Set',e:'🥼',p:449,m:560,r:4.3,c:'3,300',t:'kurta',a:[],f:'husband',why:'Wedding season in Lucknow'},
+ {id:21,n:'Women Slim Fit Jeans',e:'👖',p:349,m:450,r:4.1,c:'10,200',t:'jeans',a:[],f:'me',why:'Your size 30 · 8 in 10 kept it'},
+ {id:22,n:'Women High Rise Jeans',e:'👖',p:399,m:499,r:4.2,c:'6,730',t:'jeans',a:[],f:'me',why:'Popular with buyers near you'},
+ {id:23,n:'Women Wide Leg Jeans',e:'👖',p:449,m:560,r:4.0,c:'2,980',t:'jeans',a:[],f:'me',why:'Under your usual ₹500'},
+ {id:24,n:'Women Denim Jeggings',e:'👖',p:219,m:290,r:4.1,c:'14,500',t:'jeans',a:[],f:'me',why:'Your size 30 fits'},
+];
+P.forEach((x,i)=>x.bg=BG[i%BG.length]);
+const PROF={me:{n:'Me',av:'👩',d:'Size M · usually under ₹300'},beti:{n:'Beti (5 yrs)',av:'👧',d:'Size 4–5Y · school, festive'},husband:{n:'Husband',av:'👨',d:'Size L · shirts, footwear'}};
+const OCC={me:['💍','Shaadi season in Lucknow','Wedding-guest kurtis & sarees under ₹600, picked for your size'],beti:['🎒','School reopening','Uniform-friendly frocks, bags and clips in size 4–5Y'],husband:['🥼','Wedding season','Kurta sets and comfortable footwear in his size']};
+let S={prof:'me',stack:['home'],chips:null,ref:0,lastBase:null,agentStep:0,budget:50};
+const $=id=>document.getElementById(id);
+
+function card(x){
+ const off=Math.round((1-x.p/x.m)*100);
+ return `<div class="card" onclick="openPdp(${x.id})"><div class="img" style="background:${x.bg}">${x.e}<span class="heart">♡</span></div>
+ <div class="nm">${x.n}</div><div class="pr">₹${x.p}<s>₹${x.m}</s><span>${off}% off</span></div>
+ <span class="rt">${x.r} ★</span><small>(${x.c})</small>
+ ${x.dup?`<div class="dup">Same item from <b>${x.dup} sellers</b> · best for you shown</div>`:''}
+ <div class="rsn">✨ ${x.why}</div></div>`;
+}
+function renderHome(){
+ const pr=PROF[S.prof];$('pName').textContent=pr.n;$('pAv').textContent=pr.av;
+ const o=OCC[S.prof];$('occ').innerHTML=`<div class="occ"><div class="em">${o[0]}</div><div><h4>${o[1]}</h4><p>${o[2]}</p></div></div><div class="why">Your feed for <b>${pr.n}</b> · ${pr.d} · <u onclick="openProfiles()" style="cursor:pointer">change</u></div>`;
+ const list=P.filter(x=>x.f===S.prof&&x.t!=='jeans');
+ $('homeGrid').innerHTML=list.map(card).join('');
+}
+function openProfiles(){
+ $('profList').innerHTML=Object.entries(PROF).map(([k,v])=>`<button class="${k===S.prof?'sel':''}" onclick="setProf('${k}')"><span class="av">${v.av}</span><span>${v.n}<small>${v.d}</small></span></button>`).join('')+`<button><span class="av">＋</span><span>Add someone<small>Mummy, Papa, Beta…</small></span></button>`;
+ $('profiles').classList.add('on');
+}
+function setProf(k){S.prof=k;$('profiles').classList.remove('on');renderHome();$('homeScroll').scrollTop=0;toastH(`Showing picks for ${PROF[k].n}. Sizes and reasons updated.`)}
+function toastH(m){const t=$('homeToast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');if(S.stack[S.stack.length-1]!==s)S.stack.push(s);if(s==='home')onHome()}
+function back(){S.stack.pop();const s=S.stack[S.stack.length-1]||'home';document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on')}
+function focusSearch(){setTimeout(()=>$('q').focus(),50);suggest()}
+
+// ---------- search ----------
+const TYPES={kurti:'kurti',kurtis:'kurti',kurta:'kurti',saree:'saree',sari:'saree',jeans:'jeans',jean:'jeans',frock:'frock',dupatta:'dupatta',shirt:'shirt',lehenga:'lehenga'};
+const ATTRS=['cotton','rayon','printed','red','anarkali','silk'];
+// known pairs from the autosuggest corpus: type -> words that commonly follow it
+const CORPUS={kurti:['cotton','rayon','printed','red','anarkali','set','plazo','palazzo','under'],jeans:['high rise','slim','wide leg','under'],saree:['silk','cotton','banarasi','under']};
+function isComplex(q){return /gift|return gift|bacch|bachch|kids.*(\d)|(\d+).*(saal|sal|years?)/i.test(q)&&q.split(/\s+/).length>=4}
+function parse(q){
+ q=q.toLowerCase().trim();let out={type:null,attrs:[],max:null,raw:q};
+ const m=q.match(/(under|below|ke andar|tak|<)\s*₹?\s*(\d+)|₹?\s*(\d+)\s*(ke andar|tak|se kam)/);if(m)out.max=+(m[2]||m[3]);
+ q.split(/\s+/).forEach(w=>{if(TYPES[w])out.type=TYPES[w];if(ATTRS.includes(w))out.attrs.push(w)});
+ if(/plazo|palazzo/.test(q))out.set=true;
+ return out;
+}
+function suggest(){
+ const v=$('q').value.trim().toLowerCase();let rows=[];
+ if(!v){rows=S.chips?[]:['kurti','cotton kurti under 300','saree for shaadi','frock for 5 saal ki ladki'].map(s=>({t:s}));}
+ else if(S.chips&&!TYPES[v.split(' ')[0]]&&!isComplex(v)){
+   const base=S.chips.type;const all=[...(CORPUS[base]||[]).filter(w=>w.startsWith(v.split(' ')[0])&&!/^under/.test(w)).map(w=>({t:`${w} ${base}`,tag:'refine'}))];
+   if(/^(u|un|und|unde|under)/.test(v)||/^\d/.test(v))all.push({t:`${base} under ₹${v.match(/\d+/)?v.match(/\d+/)[0]:200}`,tag:'refine'});
+   rows=all.slice(0,4);
+ } else if(isComplex(v)){rows=[{t:v,tag:'Ask agent ✨'}]}
+ else {const k=Object.keys(TYPES).find(k=>k.startsWith(v.split(' ')[0]));const t=k?TYPES[k]:v;rows=[t,'cotton '+t,t+' under 300'].map(s=>({t:s,tag:S.chips&&S.chips.type&&TYPES[k]&&TYPES[k]!==S.chips.type?'new search':''}))}
+ $('sugg').innerHTML=rows.map(r=>`<div onclick="pickSugg('${r.t.replace(/'/g,"\\'")}')"><span>🔍</span>${r.t}${r.tag?`<em>${r.tag}</em>`:''}</div>`).join('');
+}
+function pickSugg(t){$('q').value=t;submitQ()}
+function submitQ(txt){
+ let raw=(txt??$('q').value).trim();if(!raw)return;$('q').value='';$('sugg').innerHTML='';$('q').blur();
+ if(isComplex(raw)){S.chips=null;runAgent(raw);return}
+ const p=parse(raw);$('agentBox').innerHTML='';
+ if(S.chips&&p.type&&p.type!==S.chips.type){ // new intent
+   S.lastBase=JSON.parse(JSON.stringify(S.chips));S.chips={type:p.type,attrs:p.attrs,max:p.max};renderSR();
+   toast(`New search: <b>${p.type}</b>. That’s not a kurti refinement.`,`Back to ${label(S.lastBase)}`,()=>{S.chips=S.lastBase;renderSR()});return}
+ if(S.chips&&!p.type){ // refinement
+   const added=[];p.attrs.forEach(a=>{if(!S.chips.attrs.includes(a)){S.chips.attrs.push(a);added.push(a)}});
+   if(p.max){S.chips.max=p.max;added.push('under ₹'+p.max)}
+   if(p.set){S.chips.set=true;added.push('with palazzo')}
+   if(!added.length&&raw){S.chips.attrs.push(raw);added.push(raw)}
+   renderSR();toast(`Added <b>${added.join(', ')}</b>. No need to retype.`);return}
+ S.chips={type:p.type||raw,attrs:p.attrs,max:p.max,set:p.set};renderSR();
+}
+function label(c){return [...c.attrs,c.type].join(' ')+(c.max?` under ₹${c.max}`:'')}
+function renderSR(){
+ const c=S.chips;go('search');
+ if(!c){$('chips').innerHTML='';$('hint').innerHTML='';$('qs').innerHTML='';$('srGrid').innerHTML='';$('lowc').innerHTML='';return}
+ let ch=`<span class="chip base">${c.type}</span>`+c.attrs.map(a=>`<span class="chip" onclick="rmChip('${a}')">${a} <i>✕</i></span>`).join('')+(c.max?`<span class="chip" onclick="rmChip('max')">under ₹${c.max} <i>✕</i></span>`:'')+(c.set?`<span class="chip" onclick="rmChip('set')">with palazzo <i>✕</i></span>`:'');
+ $('chips').innerHTML=ch;
+ $('hint').innerHTML=`Keep typing or say what else you want. It refines “${label(c)}”. Size <b>${c.type==='jeans'?'30':'M'}</b> applied from your profile · <u>remove</u>`;
+ const sug=(c.type==='kurti'?['cotton','under ₹200','printed','with palazzo','red']:c.type==='jeans'?['high rise','under ₹300','slim']:['under ₹300','cotton']).filter(s=>!c.attrs.includes(s)&&!(s.startsWith('under')&&c.max));
+ $('qs').innerHTML=sug.map(s=>`<button onclick="submitQ('${s.replace('₹','')}')">+ ${s}</button>`).join('');
+ let list=P.filter(x=>x.t===c.type&&x.f==='me');
+ c.attrs.forEach(a=>{list=list.filter(x=>x.a.includes(a))});
+ if(c.set)list=list.filter(x=>x.a.includes('set'));
+ if(c.max)list=list.filter(x=>x.p<=c.max);
+ $('lowc').innerHTML=c.low?`<div class="lowc">Only close matches for “${c.low}”. We’re learning this one.</div>`:'';
+ $('srGrid').innerHTML=list.length?list.map(card).join(''):`<div style="background:#fff;grid-column:span 2;padding:24px;text-align:center;font-size:13px;color:#777">No exact match. Try removing a chip.</div>`;
+ $('srScroll').scrollTop=0;
+}
+function rmChip(a){const c=S.chips;if(a==='max')c.max=null;else if(a==='set')c.set=false;else c.attrs=c.attrs.filter(x=>x!==a);renderSR()}
+function toast(m,act,fn){const t=$('toast');t.innerHTML=`<span>${m}</span>`+(act?`<button id="tact">${act}</button>`:'');t.classList.add('on');if(act)$('tact').onclick=()=>{t.classList.remove('on');fn()};clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),act?5000:2400)}
+
+// ---------- voice ----------
+function openVoice(forced){
+ const v=$('voice');v.classList.add('on');
+ const txt=forced||(S.chips&&S.chips.type==='kurti'&&!S.chips.attrs.includes('cotton')?'aur cotton wala dikhao':(S.chips&&S.chips.type==='kurti'?'200 ke andar':'bacchon ke liye return gift, 10 saal aur 6 saal ke bacche'));
+ const el=$('vt');el.textContent='Boliye…';let i=0;const w=txt.split(' ');
+ clearInterval(v._i);setTimeout(()=>{v._i=setInterval(()=>{i++;el.textContent=w.slice(0,i).join(' ');if(i>=w.length){clearInterval(v._i);setTimeout(()=>{v.classList.remove('on');voiceResult(txt)},700)}},230)},500);
+}
+function voiceResult(t){
+ if(/cotton wala kurti plazo/.test(t)){S.chips={type:'kurti',attrs:['cotton'],max:400,set:true};renderSR();toast('Got it: <b>cotton kurti + palazzo set, size M, under ₹400</b>');return}
+ if(/^aur cotton/.test(t)){submitQ('cotton');return}
+ if(/ke andar/.test(t)){submitQ('under 200');return}
+ submitQ(t);
+}
+
+// ---------- agent ----------
+const GIFTS={
+ old:[{e:'✏️',n:'Smiley Stationery Kit (pencil, eraser, sharpener)',p:39,s:'Shree Stationers, Surat',r:'10-yr-olds use it daily at school · 4.4★ · 9 in 10 kept it'},
+      {e:'🧩',n:'Mini Puzzle Cube',p:45,s:'ToyNest, Delhi',r:'Most picked return gift for 9–11 yrs this month'},
+      {e:'📒',n:'Cartoon Diary with Pen',p:42,s:'PaperKraft, Ahmedabad',r:'Kids’ favourite at birthday parties near you'}],
+ young:[{e:'🦄',n:'Animal Clay & Stickers Pack',p:45,s:'Little Hands, Jaipur',r:'Non-toxic, made for ages 4–7 · 4.5★'},
+        {e:'🖍️',n:'Jumbo Crayons Set of 12',p:35,s:'ColourBox, Indore',r:'Easy grip for 6-yr-olds · 9 in 10 kept it'}],
+ bag:{e:'🎁',n:'Return Gift Bags (pack of 10)',p:59,s:'PartyKart, Lucknow',r:'Ships from Lucknow · same delivery day as the gifts'}
+};
+let gi={old:0,young:0},bagOn=true;
+function runAgent(raw){
+ go('search');$('chips').innerHTML=`<span class="chip base" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">“${raw}”</span>`;$('hint').innerHTML='';$('qs').innerHTML='';$('lowc').innerHTML='';
+ $('srGrid').innerHTML='';
+ $('agentBox').innerHTML=`<div class="agent"><div class="agh"><div class="bot">✨</div><div><b>Main bana deti hoon</b><small>Shopping help · uses your profile and this visit</small></div></div><div class="agb"><span class="typing">Samajh rahi hoon…</span></div></div>`;
+ setTimeout(()=>{S.agentStep=1;renderAgent()},1100);
+}
+function renderAgent(){
+ const o=GIFTS.old[gi.old],y=GIFTS.young[gi.young],b=GIFTS.bag;
+ const per=S.budget;
+ const total=o.p*8+y.p*2+(bagOn?b.p:0);
+ $('agentBox').innerHTML=`<div class="agent"><div class="agh"><div class="bot">✨</div><div><b>Return gifts for 10 kids, ready</b><small>Shopping help · uses your profile and this visit</small></div></div><div class="agb">
+  <div class="understood"><div><b>8 gifts</b>&nbsp;for 10-year-olds</div><div><b>2 gifts</b>&nbsp;for 6-year-olds</div><div>Arrive together, <b>by Sat, 5 Dec</b></div></div>
+  Budget per gift? <span style="color:#888">(you usually spend ~₹50)</span>
+  <div class="opts">${[30,50,80].map(v=>`<button class="${v===per?'sel':''}" onclick="S.budget=${v};renderAgent()">Up to ₹${v}</button>`).join('')}</div>
+  <div class="line"><div class="th" style="background:#FFF0D9">${o.e}</div><div class="t"><b>${o.n}</b><div class="r">✨ ${o.r}</div><div class="s">${o.s}</div></div><div class="q">8 × ₹${o.p}<button onclick="gi.old=(gi.old+1)%3;renderAgent()">Swap ↻</button></div></div>
+  <div class="line"><div class="th" style="background:#E6F6EC">${y.e}</div><div class="t"><b>${y.n}</b><div class="r">✨ ${y.r}</div><div class="s">${y.s}</div></div><div class="q">2 × ₹${y.p}<button onclick="gi.young=(gi.young+1)%2;renderAgent()">Swap ↻</button></div></div>
+  <div class="line" style="opacity:${bagOn?1:.45}"><div class="th" style="background:#FDE2EC">${b.e}</div><div class="t"><b>${b.n}</b><div class="r">✨ ${b.r}</div><div class="s">${b.s}</div></div><div class="q">1 × ₹${b.p}<button onclick="bagOn=!bagOn;renderAgent()">${bagOn?'Remove':'Add'}</button></div></div>
+  <div class="tot"><span>3 sellers · all arrive by <b>Sat, 5 Dec</b></span><b style="font-size:15px">₹${total}</b></div>
+  <button class="big" onclick="addCart(${10+(bagOn?1:0)},${total})">Add all to cart</button>
+  <button class="ghost" onclick="openVoice('6 saal walon ke liye kuch aur dikhao')">🎙️ Change something by voice</button>
+ </div></div>`;
+ // below the agent, still show normal results
+ $('srGrid').innerHTML=`<div style="grid-column:span 2;background:#fff;padding:10px 12px;font-size:12.5px;color:#666">Or browse all return gifts ↓</div>`+[GIFTS.old[1],GIFTS.old[2],GIFTS.young[1],GIFTS.young[0]].map((g,i)=>`<div class="card"><div class="img" style="background:${BG[i+2]}">${g.e}</div><div class="nm">${g.n}</div><div class="pr">₹${g.p}</div><span class="rt">4.3 ★</span></div>`).join('');
+}
+const _vr=voiceResult;voiceResult=function(t){if(/6 saal walon/.test(t)){gi.young=(gi.young+1)%2;renderAgent();toast('Swapped the gift for 6-year-olds');return}_vr(t)};
+
+// ---------- struggle ----------
+let struggleArmed=false;
+function onHome(){renderHome();if(struggleArmed){struggleArmed=false;const sc=$('homeScroll');let n=0;sc.scrollTop=0;const iv=setInterval(()=>{sc.scrollTop+=60;if(++n>12){clearInterval(iv);$('nudge').classList.add('on')}},120)}}
+function nudgeGo(q){$('nudge').classList.remove('on');S.chips={type:'kurti',attrs:['cotton'],max:400,set:true};renderSR();toast('Here are <b>cotton kurti + palazzo sets</b> in size M under ₹400')}
+function playStruggle(){
+ S.chips=null;go('search');
+ const steps=['kurti plazo set','kurti plazo'];let i=0;
+ const typeQ=(q,cb)=>{$('q').value='';let k=0;const iv=setInterval(()=>{$('q').value=q.slice(0,++k);if(k>=q.length){clearInterval(iv);setTimeout(cb,400)}},45)};
+ const next=()=>{if(i>=steps.length){toast('Two rephrases, weak results. She goes back to home…');setTimeout(()=>{struggleArmed=true;S.stack=['home'];go('home')},1500);return}
+  const q=steps[i++];typeQ(q,()=>{$('q').value='';$('sugg').innerHTML='';S.chips={type:'kurti',attrs:[],max:null,low:q};renderSR();$('srGrid').innerHTML=P.filter(x=>x.id==2||x.id==7).map(card).join('');setTimeout(next,1500)})};
+ next();
+}
+
+// ---------- pdp / cart ----------
+let curP=null;
+function openPdp(id){
+ const x=P.find(p=>p.id===id);curP=x;
+ const kids=x.f==='beti',men=x.f==='husband',jeans=x.t==='jeans';
+ const sizes=kids?['2-3Y','3-4Y','4-5Y','5-6Y','6-7Y']:men?['S','M','L','XL','XXL']:jeans?['26','28','30','32','34']:['XS','S','M','L','XL','XXL','3XL'];
+ const rec=kids?'4-5Y':men?'L':jeans?'30':'M';
+ const who=kids?'Beti':men?'Husband':'you';
+ $('pdpBody').innerHTML=`<div class="pimg" style="background:${x.bg}">${x.e}</div><div class="pd">
+  <div class="nm">${x.n}</div><div class="pr">₹${x.p}<s>₹${x.m}</s></div><span class="rt">${x.r} ★</span><small style="font-size:11px;color:#999"> (${x.c} ratings)</small>
+  ${x.dup?`<div class="dup" style="margin:8px 0 0">Also sold by ${x.dup-1} other sellers. We picked this one for you: lowest price with delivery by Wed and the best keep rate.</div>`:''}
+  <div style="margin-top:14px;font-weight:700;font-size:14px">Select size</div>
+  <div class="sz">${sizes.map(s=>`<button class="${s===rec?'sel rec':''}" onclick="selSz(this,'${s}','${rec}')">${s}</button>`).join('')}</div>
+  <div class="fit" id="fit">✓ <b>${rec} should fit ${who}.</b> ${kids?'Based on the last 2 frocks you kept for Beti.':men?'From the shirts he kept.':'Based on 3 kurtis you kept and buyers with a similar fit.'} <b>9 in 10</b> buyers who chose ${rec} kept it.</div>
+  <div class="whybox"><b>Why you’re seeing this</b><br>✨ ${x.why}.<br>✨ Shopping for: ${PROF[x.f].n}.
+   <div class="fb"><button onclick="this.parentNode.innerHTML='<span style=color:#1d5c3c>Thanks, we’ll show fewer like this.</span>'">Not for me</button><button onclick="this.parentNode.innerHTML='<span style=color:#1d5c3c>Got it. Saved under a new “Shopping for” profile.</span>'">Buying for someone else</button></div></div>
+ </div>`;
+ go('pdp');$('pdpBody').scrollTop=0;
+}
+function selSz(b,s,rec){b.parentNode.querySelectorAll('button').forEach(e=>e.classList.remove('sel'));b.classList.add('sel');$('fit').innerHTML=s===rec?$('fit').innerHTML:`⚠️ <b>${s}</b> may not fit: buyers like you who picked ${s} returned it 4 in 10 times. We suggest <b>${rec}</b>.`;$('fit').style.background=s===rec?'#EEF9F3':'#FFF6E5';$('fit').style.color=s===rec?'#1d5c3c':'#7a5200'}
+function addCart(n,total){$('cartMsg').innerHTML=`<div class="em">🛒</div><h3 style="margin:8px 0 4px">${n} item${n>1?'s':''} added</h3><p style="font-size:13px;color:#666">${total?`Total ₹${total} · 3 sellers · all arrive by Sat, 5 Dec`:'Delivery by Wed · Cash on delivery available'}</p><button class="big" style="margin-top:16px" onclick="S.stack=['home'];go('home')">Continue shopping</button>`;go('cart')}
+
+// ---------- demo shortcuts ----------
+function demo(k){
+ document.querySelectorAll('.dim').forEach(d=>d.classList.remove('on'));$('agentBox').innerHTML='';
+ if(k==='home'){S.prof='me';S.stack=['home'];go('home');setTimeout(openProfiles,600)}
+ if(k==='step'){S.chips=null;S.stack=['home'];go('search');renderSR();$('q').value='kurti';suggest();$('q').focus()}
+ if(k==='agent'){S.chips=null;S.stack=['home'];go('search');renderSR();openVoice('bacchon ke liye return gift, 10 saal aur 6 saal ke bacche')}
+ if(k==='struggle'){S.stack=['home'];playStruggle()}
+ if(k==='pdp'){S.prof='me';openPdp(1)}
+ if(innerWidth<820)$('phone').scrollIntoView({behavior:'smooth'});
+}
+renderHome();
+</script>
+</body>
+</html>
